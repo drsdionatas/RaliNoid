@@ -60,7 +60,7 @@ W.parked=[];W.bumps=[];
 })();
 W.bumpH=(x,z)=>{for(const b of W.bumps){const dx=x-b.x,dz=z-b.z;if(dx*dx+dz*dz>80)continue;const a=dx*b.ux+dz*b.uz,q=dx*b.uz-dz*b.ux;if(Math.abs(a)<b.l&&Math.abs(q)<b.hw+.3)return b.h*(Math.cos(a/b.l*PI)*.5+.5)}return 0};
 // ---- texturas
-function makeAtlas(){const c=document.createElement('canvas');c.width=1024;c.height=2048;const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';
+function makeAtlas(){const c=document.createElement('canvas');const k=opt.q>=2?2:1;c.width=1024*k;c.height=2048*k;const g=c.getContext('2d');g.scale(k,k);g.textAlign='center';g.textBaseline='middle';
  const T=['PADARIA PÃO QUENTE','MERCADO DO BAIRRO','FARMÁCIA','AÇOUGUE BOI BOM','OFICINA MECÂNICA','LANCHONETE','PASTELARIA','BORRACHARIA','SALÃO DE BELEZA','AGROPECUÁRIA','PAPELARIA','AUTOELÉTRICA','CALÇADOS','MATERIAIS P/ CONSTRUÇÃO','SORVETES E AÇAÍ','ÓTICA','PET SHOP','MODA E CIA','BAR E MERCEARIA','CELULARES','MÓVEIS USADOS','ACADEMIA','LAVA CAR','PREFEITURA'],
   K=[['#c8231c','#fff'],['#0b4f9e','#ffe14a'],['#f4f4ee','#b3161b'],['#f3c418','#20201c'],['#1d6b3a','#fff'],['#22252b','#f3c418'],['#e8651a','#fff']];
  T.forEach((t,i)=>{const x=(i%4)*256,y=(i>>2)*64,k=i==23?['#e9e6dc','#123a6b']:K[(i*5+1)%7];g.fillStyle=k[0];g.fillRect(x,y,256,64);g.fillStyle=k[1];g.fillRect(x+6,y+54,244,3);let s=40;do g.font=`800 ${s}px "Saira Condensed","Arial Narrow",Arial,sans-serif`;while(g.measureText(t).width>236&&--s>12);g.fillText(t,x+128,y+30)});
@@ -70,9 +70,9 @@ function makeAtlas(){const c=document.createElement('canvas');c.width=1024;c.hei
  for(let i=0;i<8;i++){g.fillStyle=i&1?'#fff':'#c8231c';g.fillRect(768+i*32,448,32,64)}
  W.plate={};MAPA.names.forEach((n,i)=>{if(!n)return;const x=(i%2)*512,y=512+(i>>1)*32;W.plate[n]=[x/1024,y/2048];g.fillStyle='#0b3f8f';g.fillRect(x,y,512,32);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(x+2,y+2,508,28);g.fillStyle='#fff';g.font='700 24px "Saira Condensed","Arial Narrow",Arial,sans-serif';g.fillText(n,x+256,y+17,492)});
  return texture(c,0,0,{mip:1,aniso:1,clamp:1})}
-function makeLeaf(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),R=rng(11);g.clearRect(0,0,256,256);for(let i=0;i<620;i++){const a=R()*2*PI,r=Math.pow(R(),.6)*112,x=128+Math.cos(a)*r,y=128+Math.sin(a)*r*.92,s=5+R()*8,v=95+R()*120;g.fillStyle=`rgb(${v*.82|0},${v|0},${v*.6|0})`;g.save();g.translate(x,y);g.rotate(R()*7);g.beginPath();g.ellipse(0,0,s,s*.42,0,0,7);g.fill();g.restore()}
+function makeLeaf(){const c=document.createElement('canvas');const k=opt.q>=2?2:1;c.width=c.height=256*k;const g=c.getContext('2d'),R=rng(11);g.scale(k,k);g.clearRect(0,0,256,256);for(let i=0;i<620;i++){const a=R()*2*PI,r=Math.pow(R(),.6)*112,x=128+Math.cos(a)*r,y=128+Math.sin(a)*r*.92,s=5+R()*8,v=95+R()*120;g.fillStyle=`rgb(${v*.82|0},${v|0},${v*.6|0})`;g.save();g.translate(x,y);g.rotate(R()*7);g.beginPath();g.ellipse(0,0,s,s*.42,0,0,7);g.fill();g.restore()}
  // evita borda escura nos mipmaps
- const d=g.getImageData(0,0,256,256);for(let i=0;i<d.data.length;i+=4)if(d.data[i+3]<8){d.data[i]=100;d.data[i+1]=122;d.data[i+2]=74;d.data[i+3]=1}g.putImageData(d,0,0);return texture(c,0,0,{mip:1})}
+ const d=g.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4)if(d.data[i+3]<8){d.data[i]=100;d.data[i+1]=122;d.data[i+2]=74;d.data[i+3]=1}g.putImageData(d,0,0);return texture(c,0,0,{mip:1})}
 // ---- construção das quadras
 const PAR=[[.93,.90,.82],[.90,.82,.66],[.84,.88,.80],[.93,.78,.62],[.78,.84,.88],[.92,.92,.90],[.86,.70,.58],[.96,.90,.68],[.74,.80,.70],[.88,.80,.80]],TEL=[[.70,.34,.22],[.62,.29,.19],[.74,.42,.28],[.55,.30,.22]],MET=[[.62,.64,.65],[.30,.33,.36],[.55,.24,.18],[.22,.36,.46],[.80,.80,.78]];
 const signUV=i=>{const x=(i%4)/4,y=(i>>2)*64/2048;return[x+.25,y+64/2048,x,y+64/2048,x,y,x+.25,y]};

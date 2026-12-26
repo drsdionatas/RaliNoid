@@ -2,6 +2,7 @@
 
 Rali 3D na chuva pelas ruas de Sarandi, Paraná, com um sedã 1.6 RT 2003 prata. Roda no navegador e no Android, sem internet e sem bibliotecas: WebGL2 e JavaScript puro.
 
+![O carro](docs/carro.jpg)
 ![Câmera de direção](docs/direcao.jpg)
 ![Noite](docs/noite.jpg)
 
@@ -26,6 +27,7 @@ Controle Bluetooth/USB também funciona.
 ## O que tem
 
 - 4 etapas cronometradas (2,2 a 4,4 km), passeio livre e fantasma do seu melhor tempo
+- Gráficos Leve, Médio, Alto e Ultra (resolução nativa, reflexo do entorno na lataria)
 - 5 câmeras: direção, capô, perseguição, de cima e TV
 - Chuva de dia, fim de tarde e noite, com poças que refletem a rua e fazem o carro aquaplanar
 
@@ -35,6 +37,6 @@ O traçado e os nomes das ruas, a BR-376, a linha férrea e as praças vêm do O
 
 ## Código
 
-`js/mapa.js` dados das ruas · `js/gl.js` motor gráfico e shaders · `js/world.js` cidade · `js/car.js` carro e física · `js/game.js` jogo · `tools/make_apk.py` gera o APK sem o Android SDK · `android/` projeto Gradle equivalente
+`js/mapa.js` dados das ruas · `js/gl.js` motor gráfico e shaders · `js/world.js` cidade · `js/carro3d.js` carro em 3D · `js/car.js` física · `js/game.js` jogo · `tools/make_apk.py` gera o APK sem o Android SDK · `android/` projeto Gradle equivalente
 
 Dados do mapa © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL.
