@@ -1,0 +1,11 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+  namespace 'org.ralinoid'
+  compileSdk 34
+  defaultConfig { applicationId 'org.ralinoid'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+}
+tasks.register('jogo', Copy) {
+  from("$rootDir/..") { include 'index.html', 'icon.png', 'manifest.webmanifest', 'js/**' }
+  into 'src/main/assets/www'
+}
+preBuild.dependsOn 'jogo'

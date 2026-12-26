@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>RaliNoid</title>
+<meta name="claude:search" content="RaliNoid é um jogo de rali 3D em português que roda no navegador. O jogador dirige um sedã prata 2003 na chuva por ruas reais do centro de Sarandi, Paraná, com câmera de direção, capô, perseguição, vista de cima e TV. Tem quatro etapas cronometradas, passeio livre, fantasma do melhor tempo e controles de toque. Jogo de corrida, carro, cidade.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3f8f">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#0b3f8f;--noite:#07265a;--ama:#f3c418;--tinta:#14181d;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#3a4148;color:#fff;font:500 17px/1.35 "Saira Condensed","Roboto Condensed","Arial Narrow",sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ama);outline-offset:2px}
+#load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--azul);font-size:24px;font-weight:700;z-index:9}
+#menu{position:fixed;inset:0 auto 0 0;width:min(430px,46vw);background:var(--azul);padding:calc(18px + var(--st)) 22px calc(16px + var(--sb)) calc(22px + var(--sl));overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:52px;line-height:.95;font-weight:800;letter-spacing:-.01em}
+#menu p{margin:0;font-size:18px}
+h2{margin:0 0 6px;font-size:16px;font-weight:700;color:#cfe0ff}
+.op{display:flex;flex-wrap:wrap;gap:6px}
+.op button{min-height:44px;padding:6px 13px;background:var(--noite);border-radius:4px;font-weight:700}
+.op button[aria-pressed=true]{background:#fff;color:var(--azul)}
+#mSt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#mSt button{text-align:left;padding:8px 12px;line-height:1.15}#mSt b{display:block;font-size:19px;font-weight:800}#mSt span{font-size:15px;font-weight:500}
+.go{min-height:58px;padding:8px 24px;background:var(--ama);color:var(--tinta);font-size:26px;font-weight:800;border-radius:4px}
+.sec{min-height:48px;padding:8px 18px;border:2px solid #fff;border-radius:4px;font-weight:700;font-size:19px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;position:sticky;bottom:calc(-16px - var(--sb));background:var(--azul);padding:8px 0 calc(8px + var(--sb));margin-bottom:-8px}.acts .go{flex:1 1 150px}
+#menu small{font-size:14px;color:#cfe0ff}#menu small a{color:#fff}
+@media(orientation:portrait){#menu{inset:auto 0 0 0;width:100%;max-height:66%;padding-top:16px}h1{font-size:42px}}
+@media(max-height:480px) and (orientation:landscape){#menu{width:min(470px,56vw);gap:10px}h1{font-size:36px}}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #000a}
+#hud button{pointer-events:auto}
+.tl{position:absolute;left:calc(12px + var(--sl));top:calc(10px + var(--st))}
+#stage{font-size:16px;font-weight:700}#time{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.bar{width:150px;height:6px;background:#0008;border-radius:3px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;width:0;background:var(--ama)}
+.livre #time,.livre .pr{display:none}
+#left{font-size:15px}
+#rua{position:absolute;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);background:var(--azul);border:2px solid #fff;border-radius:3px;box-shadow:0 0 0 2px var(--azul);padding:3px 14px;font-weight:700;font-size:18px;text-shadow:none;white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
+#nota{position:absolute;left:50%;top:calc(54px + var(--st));transform:translateX(-50%);display:flex;align-items:center;gap:10px}
+#nota svg{width:72px;height:72px}#nG{font-size:25px;font-weight:800;line-height:1.05;white-space:nowrap}#nD{font-size:18px;font-variant-numeric:tabular-nums}
+#msg{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:38px;font-weight:800;padding:0 16px}
+.tr{position:absolute;right:calc(12px + var(--sr));top:calc(10px + var(--st));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#mini{width:118px;height:118px;border-radius:50%;border:2px solid #fff}
+.ic{display:flex;gap:6px}.ic button{min-width:44px;height:44px;padding:0 11px;background:#07265acc;border-radius:4px;font-weight:700;font-size:16px;text-shadow:none}
+.vel{position:absolute;right:calc(16px + var(--sr));bottom:calc(14px + var(--sb));text-align:right;line-height:1}
+#spd{font-size:58px;font-weight:800;font-variant-numeric:tabular-nums}.vel small{font-size:16px}#gear{display:inline-block;min-width:30px;text-align:center;background:#fff;color:var(--tinta);font-size:24px;font-weight:800;border-radius:3px;padding:2px 6px;text-shadow:none}
+.rb{width:168px;height:8px;background:#0008;border-radius:4px;overflow:hidden;margin:6px 0 0 auto}#rpm{display:block;height:100%}
+.touch{display:none}
+@media(pointer:coarse){.touch{display:block}.vel{right:auto;left:50%;transform:translateX(-50%);text-align:center;bottom:calc(8px + var(--sb))}#spd{font-size:42px}.rb{width:120px;margin:4px auto 0}
+#mini{width:92px;height:92px}}
+#pad{position:absolute;left:0;bottom:0;width:42%;height:58%;pointer-events:auto;touch-action:none}
+#pad::before{content:"";position:absolute;left:calc(22px + var(--sl));bottom:calc(34px + var(--sb));width:176px;height:64px;border-radius:32px;background:#07265a77;border:2px solid #fff8}
+#knob{position:absolute;left:calc(110px + var(--sl));bottom:calc(38px + var(--sb));width:56px;height:56px;margin-left:-28px;border-radius:50%;background:#fff;opacity:.75;pointer-events:none}
+#pad:not(.on) #knob{left:calc(110px + var(--sl))!important}
+.ped{position:absolute;right:calc(14px + var(--sr));bottom:calc(20px + var(--sb));display:flex;gap:12px;align-items:flex-end}
+.ped button{touch-action:none;width:76px;border-radius:8px;background:#07265aaa;border:2px solid #fff9;font-weight:800;font-size:16px;padding:2px;text-shadow:none}
+#bGas{height:128px}#bBrk{height:92px}#bHand{height:62px;width:62px;font-size:14px;line-height:1.05}.ped .on{background:#fff;color:var(--azul)}
+@media(orientation:portrait) and (pointer:coarse){#pad{width:50%;height:34%}#pad::before{width:148px;left:14px}#knob,#pad:not(.on) #knob{left:88px!important}.on #knob{left:auto}.ped{gap:8px;right:10px}.ped button{width:62px}#bHand{width:54px}.vel{bottom:calc(162px + var(--sb))}#rua{top:calc(162px + var(--st));max-width:88vw}#nota{top:calc(206px + var(--st))}.ped button{font-size:14px;padding:2px}#msg{font-size:32px}}
+.dlg{position:fixed;inset:0;background:#07265ab8;display:grid;place-items:center;padding:16px;overflow:auto}
+.dlg>div{background:var(--azul);padding:22px 24px;border-radius:6px;width:min(440px,100%);display:grid;gap:12px}
+.dlg h2{font-size:30px;color:#fff;margin:0;font-weight:800;line-height:1.05}.dlg p{margin:0;font-size:18px}#fT{font-size:60px;font-weight:800;line-height:1;color:var(--ama);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 120px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1" aria-label="Tela do jogo"></canvas>
+<div id="hud" hidden>
+ <div class="tl"><div id="stage"></div><div id="time">0:00,00</div><div class="bar pr"><i id="prog"></i></div><div id="left" class="pr"></div></div>
+ <div id="rua"></div>
+ <div id="nota" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3 97 50 50 97 3 50Z" fill="#f3c418" stroke="#14181d" stroke-width="3" stroke-linejoin="round"/><path id="nA" fill="none" stroke="#14181d" stroke-width="9"/><path id="nH" fill="#14181d"/></svg><div><div id="nG"></div><div id="nD"></div></div></div>
+ <div id="msg" role="status"></div>
+ <div class="touch"><div id="pad"><div id="knob"></div></div><div class="ped"><button id="bHand">Freio de mão</button><button id="bBrk">Freio</button><button id="bGas">Acelerar</button></div></div>
+ <div class="tr"><canvas id="mini" width="236" height="236"></canvas><div class="ic"><button id="bCam">Câmera</button><button id="bRes">Resgatar</button><button id="bPau">Pausa</button></div></div>
+ <div class="vel"><span id="gear">1</span> <span id="spd">0</span> <small>km/h</small><div class="rb"><i id="rpm"></i></div></div>
+</div>
+<div id="menu" hidden>
+ <div><h1>RaliNoid</h1><p>Sedã 1.6 RT 2003 prata, chuva e as ruas de Sarandi.</p></div>
+ <div><h2>Etapa</h2><div class="op" id="mSt"></div></div>
+ <div><h2>Tempo</h2><div class="op" id="mWx"></div></div>
+ <div><h2>Câmera</h2><div class="op" id="mCam"></div></div>
+ <div><h2>Gráficos e som</h2><div class="op"><span class="op" id="mQ"></span><button class="snd"></button></div></div>
+ <small>Teclado: setas ou WASD, espaço freio de mão, C câmera, R resgatar, P pausa. Ruas: © colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</small>
+ <div class="acts"><button class="go" id="go">Largar</button><button class="sec" id="free">Passeio livre</button></div>
+</div>
+<div class="dlg" id="pausa" hidden><div><h2>Pausado</h2><div class="op" id="pCam"></div><div class="op"><button class="snd"></button></div><button class="go" id="pGo">Continuar</button><div class="row"><button class="sec" id="pRe">Recomeçar</button><button class="sec" id="pMenu">Menu</button></div></div></div>
+<div class="dlg" id="fim" hidden><div><h2>Chegada!</h2><div id="fT"></div><p id="fR"></p><p id="fP"></p><button class="go" id="fAgain">Correr de novo</button><button class="sec" id="fMenu">Menu</button></div></div>
+<div id="load">Molhando as ruas de Sarandi…</div>
+<script src="js/mapa.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/world.js"></script>
+<script src="js/car.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
