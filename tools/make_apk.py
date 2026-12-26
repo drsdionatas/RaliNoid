@@ -32,7 +32,7 @@ def manifest():
     end=lambda tag:node(0x103,P('<II',N,s(tag)))
     I=lambda v:(0x10,v);H=lambda v:(0x11,v);B=lambda v:(0x12,N if v else 0);R=lambda v:(1,v);T=lambda v:(3,v)
     node(0x100,P('<II',s('android'),s(NS)))
-    start('manifest',dict(versionCode=I(2),versionName=T('1.1')),[('package',PKG)])
+    start('manifest',dict(versionCode=I(3),versionName=T('1.2')),[('package',PKG)])
     start('uses-sdk',dict(minSdkVersion=I(24),targetSdkVersion=I(34)));end('uses-sdk')
     start('uses-feature',dict(glEsVersion=H(0x30000)));end('uses-feature')
     start('application',dict(label=T('RaliNoid'),icon=R(0x7f010000),allowBackup=B(True),hardwareAccelerated=B(True),theme=R(0x0103000a),appCategory=I(0)))

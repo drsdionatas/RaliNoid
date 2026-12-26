@@ -44,7 +44,7 @@ h2{margin:0 0 6px;font-size:16px;font-weight:700;color:#cfe0ff}
 #msg{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:38px;font-weight:800;padding:0 16px}
 .tr{position:absolute;right:calc(12px + var(--sr));top:calc(10px + var(--st));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 #mini{width:118px;height:118px;border-radius:50%;border:2px solid #fff}
-.ic{display:flex;gap:6px}.ic button{min-width:44px;height:44px;padding:0 11px;background:#07265acc;border-radius:4px;font-weight:700;font-size:16px;text-shadow:none}
+.ic{display:flex;gap:6px;margin-top:8px}.ic button{min-width:44px;height:44px;padding:0 11px;background:#07265acc;border-radius:4px;font-weight:700;font-size:16px;text-shadow:none}
 .vel{position:absolute;right:calc(16px + var(--sr));bottom:calc(14px + var(--sb));text-align:right;line-height:1}
 #spd{font-size:58px;font-weight:800;font-variant-numeric:tabular-nums}.vel small{font-size:16px}#gear{display:inline-block;min-width:30px;text-align:center;background:#fff;color:var(--tinta);font-size:24px;font-weight:800;border-radius:3px;padding:2px 6px;text-shadow:none}
 .rb{width:168px;height:8px;background:#0008;border-radius:4px;overflow:hidden;margin:6px 0 0 auto}#rpm{display:block;height:100%}
@@ -69,18 +69,19 @@ h2{margin:0 0 6px;font-size:16px;font-weight:700;color:#cfe0ff}
 <body>
 <canvas id="c" tabindex="-1" aria-label="Tela do jogo"></canvas>
 <div id="hud" hidden>
- <div class="tl"><div id="stage"></div><div id="time">0:00,00</div><div class="bar pr"><i id="prog"></i></div><div id="left" class="pr"></div></div>
+ <div class="tl"><div id="stage"></div><div id="time">0:00,00</div><div class="bar pr"><i id="prog"></i></div><div id="left" class="pr"></div><div class="ic"><button id="bCam">Câmera</button><button id="bRes">Resgatar</button><button id="bPau">Pausa</button></div></div>
  <div id="rua"></div>
  <div id="nota" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3 97 50 50 97 3 50Z" fill="#f3c418" stroke="#14181d" stroke-width="3" stroke-linejoin="round"/><path id="nA" fill="none" stroke="#14181d" stroke-width="9"/><path id="nH" fill="#14181d"/></svg><div><div id="nG"></div><div id="nD"></div></div></div>
  <div id="msg" role="status"></div>
  <div class="touch"><div id="pad"><div id="knob"></div></div><div class="ped"><button id="bHand">Freio de mão</button><button id="bBrk">Freio</button><button id="bGas">Acelerar</button></div></div>
- <div class="tr"><canvas id="mini" width="236" height="236"></canvas><div class="ic"><button id="bCam">Câmera</button><button id="bRes">Resgatar</button><button id="bPau">Pausa</button></div></div>
+ <div class="tr"><canvas id="mini" width="236" height="236"></canvas></div>
  <div class="vel"><span id="gear">1</span> <span id="spd">0</span> <small>km/h</small><div class="rb"><i id="rpm"></i></div></div>
 </div>
 <div id="menu" hidden>
- <div><h1>RaliNoid</h1><p>Sedã 1.6 RT 2003 prata, chuva e as ruas de Sarandi.</p></div>
+ <div><h1>RaliNoid</h1><p>Sedã 1.0 RT 2003 prata, chuva, buracos e as ruas de Sarandi.</p></div>
  <div><h2>Etapa</h2><div class="op" id="mSt"></div></div>
  <div><h2>Tempo</h2><div class="op" id="mWx"></div></div>
+ <div><h2>Passeio livre começa em</h2><div class="op" id="mLv"></div></div>
  <div><h2>Câmera</h2><div class="op" id="mCam"></div></div>
  <div><h2>Gráficos e som</h2><div class="op"><span class="op" id="mQ"></span><button class="snd"></button></div></div>
  <small>Teclado: setas ou WASD, espaço freio de mão, C câmera, R resgatar, P pausa. Ruas: © colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</small>
@@ -91,7 +92,9 @@ h2{margin:0 0 6px;font-size:16px;font-weight:700;color:#cfe0ff}
 <div id="load">Molhando as ruas de Sarandi…</div>
 <script src="js/mapa.js"></script>
 <script src="js/gl.js"></script>
+<script src="js/shaders.js"></script>
 <script src="js/world.js"></script>
+<script src="js/casas.js"></script>
 <script src="js/car.js"></script>
 <script src="js/carro3d.js"></script>
 <script src="js/audio.js"></script>

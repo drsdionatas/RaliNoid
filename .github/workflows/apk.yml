@@ -1,7 +1,7 @@
 name: APK
 on:
   push:
-    branches: [main]
+    branches: [main, ralinoid-ultra]
   workflow_dispatch:
 jobs:
   apk:

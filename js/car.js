@@ -1,4 +1,4 @@
-// Física do sedã 1.6: tração dianteira, câmbio de 5 marchas e pouca aderência no molhado. A malha fica em carro3d.js.
+// Física do sedã 1.0: tração dianteira, câmbio de 5 marchas e pouca aderência no molhado. A malha fica em carro3d.js.
 'use strict';
 const CAR={WB:[1.27,-1.20],TR:.695,R:.292,paints:[[.50,.515,.53],[.03,.03,.035],[.55,.55,.53],[.32,.02,.02],[.05,.09,.22],[.72,.72,.70],[.16,.17,.18]]};
 // ---- física
@@ -10,9 +10,9 @@ class Phys{constructor(){this.x=this.z=this.yaw=0;this.reset(0,0,0)}
   const sd=W.sdf(this.x,this.z);this.off=sd;const pd=puddle(this.x,this.z)*(sd<0?1:.4);this.wet+=(pd-this.wet)*Math.min(1,dt*14);
   let mu=sd<.05?inp.mu:sd<2.6?inp.mu*.86:inp.mu*.60;mu*=1-.42*this.wet*sstep(9,26,sp);if(this.air>.04)mu=0;
   const m=1040,Iz=1520,a=1.02,b=1.45,g=9.81;const acc=this.acc||0;let Nf=m*g*(b-.52*acc/g*1)/(a+b),Nr=m*g-Nf;
-  // motor 1.6 16V, câmbio de 5 marchas
+  // motor 1.0 16V, câmbio de 5 marchas
   const G=[0,3.36,1.86,1.32,1.03,.82],fd=4.2;let rpm=Math.max(au/.29*G[this.gear]*fd*9.55,900+this.thr*1500);if(this.shift>0)this.shift-=dt;else if(rpm>5900&&this.gear<5&&this.thr>.1){this.gear++;this.shift=.20}else if(this.gear>1&&au/.29*G[this.gear-1]*fd*9.55<(this.thr>.8?4700:3300)){this.gear--;this.shift=.12}
-  this.rpm+=(Math.min(rpm,6600)-this.rpm)*Math.min(1,dt*12);const tq=152*(1-Math.pow((this.rpm-4100)/5200,2))*1.62;let Fd=this.shift>0?0:this.thr*tq*G[this.gear]*fd/.29*.9;
+  this.rpm+=(Math.min(rpm,6600)-this.rpm)*Math.min(1,dt*12);const tq=95*(1-Math.pow((this.rpm-4300)/5200,2))*2.05;let Fd=this.shift>0?0:this.thr*tq*G[this.gear]*fd/.29*.9;
   this.rev=0;let Fbf=0,Fbr=0;if(this.brk>.02){if(u>.6){Fbf=-this.brk*7600;Fbr=-this.brk*3300}else if(this.thr<.05){this.rev=1;Fd=-this.brk*2600*(1-sstep(5,9,-u))}}
   if(u<-.5&&this.thr>.05){Fbf=this.thr*7000}
   const lim=(F,N)=>clamp(F,-N,N);let Fxf=Fd+Fbf,Fxr=Fbr;const mf=mu*Nf,mr=mu*Nr*.97;const ws=Math.abs(Fxf)>mf*1.02;this.wspin=ws?Math.sign(Fxf):0;Fxf=lim(Fxf,mf*.96);if(this.hb&&au>.5)Fxr=-Math.sign(u)*mr*.62;Fxr=lim(Fxr,mr*.92);
@@ -29,9 +29,9 @@ class Phys{constructor(){this.x=this.z=this.yaw=0;this.reset(0,0,0)}
   const lock=(this.hb&&au>2)||(this.brk>.7&&au>3&&Math.abs(Fbf)>mf);this.skid=mu?clamp((Math.max(Math.abs(sf)-.13,Math.abs(sr)-.12)*4+(ws?.35:0)+(lock?.5:0))*sstep(1.5,6,sp),0,1):0;this.splash=this.wet*sstep(5,16,sp);
   this.spin+=(this.hb?0:nu/.292+(ws?this.thr*14:0))*dt;
   // suspensão, lombadas e saltos
-  const gy=hgt(this.x,this.z),fz=1.27,bf=W.bumpH(this.x+S*fz,this.z+C*fz),br=W.bumpH(this.x-S*1.2,this.z-C*1.2);const kerb=sd>0&&sd<.4?.05:0,rough=sd>2.6?(noiseR(this.x*.09,this.z*.09,1)-.5)*.10:(noiseR(this.x*.05,this.z*.05,1)-.5)*.018,tgt=gy+(bf+br)*.5+kerb+rough;
+  const gy=hgt(this.x,this.z),fz=1.27,wl=(f,s)=>W.bumpH(this.x+S*f+C*s,this.z+C*f-S*s),fl=wl(fz,.7),fr=wl(fz,-.7),rl=wl(-1.2,.7),rr2=wl(-1.2,-.7),bf=(fl+fr)*.5,br=(rl+rr2)*.5;{const mn=Math.min(fl,fr,rl,rr2),sp2=hyp(this.vx,this.vz);if(mn<-.02&&this.air<.05){if(!this.inH){this.hole=clamp(-mn*7*sstep(1.5,14,sp2),0,1);this.vx*=1+mn*.35;this.vz*=1+mn*.35;this.rv+=(fl+rl-fr-rr2)*sp2*1.1;this.r+=(fr-fl)*sp2*.10}this.inH=1}else this.inH=0}const kerb=sd>0&&sd<.4?.05:0,rough=sd>2.6?(noiseR(this.x*.09,this.z*.09,1)-.5)*.10:(noiseR(this.x*.05,this.z*.05,1)-.5)*.018,tgt=gy+(bf+br)*.5+kerb+rough;
   const gv=(tgt-(this.ty??tgt))/dt;this.ty=tgt;this.vy-=g*dt;this.y+=this.vy*dt;if(this.y<=tgt){if(this.air>.18)this.land=clamp(-(this.vy-gv)*.4,0,1);this.air=0;this.y=tgt;this.vy=clamp(gv,-6,3.6)}else if(this.y<tgt+.035&&this.vy<.4){this.air=0;this.y=mix(this.y,tgt,.35);}else this.air+=dt;
-  const tr=clamp(-ay*.0125,-.10,.10),tp=clamp(-ax*.0075,-.06,.05)-(bf-br)/2.47+(this.air>.05?.02:0);this.rv+=((tr-this.roll)*150-this.rv*13)*dt;this.pv+=((tp-this.pitch)*190-this.pv*14)*dt;this.roll+=this.rv*dt;this.pitch+=this.pv*dt;this.nrm=n;
+  const tr=clamp(-ay*.0125,-.10,.10)+(fl+rl-fr-rr2)*.35,tp=clamp(-ax*.0075,-.06,.05)-(bf-br)/2.47+(this.air>.05?.02:0);this.rv+=((tr-this.roll)*150-this.rv*13)*dt;this.pv+=((tp-this.pitch)*190-this.pv*14)*dt;this.roll+=this.rv*dt;this.pitch+=this.pv*dt;this.nrm=n;
   // colisões
   this.hit*=Math.exp(-dt*6);for(const H of cols){for(const k of[1.15,0,-1.15]){let px=this.x+S*k,pz=this.z+C*k;const R=.82;const L=H.get(Math.floor(px/CC)*4096+Math.floor(pz/CC));if(!L)continue;for(const o of L){if(o.off&&o.off())continue;const dx=px-o.x,dz=pz-o.z,A=dx*o.ux+dz*o.uz,Bq=-dx*o.uz+dz*o.ux,ca=clamp(A,-o.hx,o.hx),cb=clamp(Bq,-o.hz,o.hz);let ea=A-ca,eb=Bq-cb,D=hyp(ea,eb);if(D>=R)continue;let pen;if(D<1e-4){const qa=o.hx-Math.abs(A),qb=o.hz-Math.abs(Bq);if(qa<qb){ea=Math.sign(A)||1;eb=0;pen=qa+R}else{ea=0;eb=Math.sign(Bq)||1;pen=qb+R}}else{ea/=D;eb/=D;pen=R-D}
      const nx=ea*o.ux-eb*o.uz,nz=ea*o.uz+eb*o.ux;this.x+=nx*pen;this.z+=nz*pen;px+=nx*pen;pz+=nz*pen;const ox=S*k,oz=C*k,pvx=this.vx+this.r*oz,pvz=this.vz-this.r*ox,vn=pvx*nx+pvz*nz;if(vn<0){const rc=oz*nx-ox*nz,j=-(1.22)*vn/(1/m+rc*rc/Iz);this.vx+=nx*j/m;this.vz+=nz*j/m;this.r+=rc*j/Iz*.8;const tx=-nz,tz=nx,vt=this.vx*tx+this.vz*tz,f=clamp(vt,-.35*Math.abs(vn),.35*Math.abs(vn));this.vx-=tx*f;this.vz-=tz*f;this.r=clamp(this.r,-3,3);this.hit=Math.max(this.hit,clamp(-vn/9,0,1));if(o.knock)o.knock(this.vx,this.vz)}}}}
