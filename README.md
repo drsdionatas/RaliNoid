@@ -4,11 +4,11 @@ Jogo de rali urbano ambientado em Sarandi, Paraná, com ruas molhadas e um Renau
 
 ## Jogar no navegador
 
-Abra `index.html` em um navegador moderno ou publique o repositório com GitHub Pages usando o workflow incluído em `.github/workflows/pages.yml`.
+Abra `index.html` em um navegador moderno ou ative o GitHub Pages em **Settings > Pages > Deploy from a branch**, usando a branch `main` e a pasta raiz.
 
 ## Android
 
-O projeto em `android/` empacota o jogo em um WebView. O workflow `.github/workflows/android.yml` copia `index.html` para os assets do aplicativo e gera um APK de depuração instalável como artefato do GitHub Actions.
+O projeto em `android/` empacota o jogo em um WebView, com o mesmo `index.html` incluído nos assets do aplicativo. O workflow `.github/workflows/apk.yml` gera um APK de depuração instalável como artefato do GitHub Actions.
 
 ## Controles
 
