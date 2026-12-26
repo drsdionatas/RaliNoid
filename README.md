@@ -1,42 +1,20 @@
 # RaliNoid
 
-Rali 3D na chuva pelas ruas de Sarandi, Paraná, com um sedã 1.6 RT 2003 prata. Roda no navegador e no Android, sem internet e sem bibliotecas: WebGL2 e JavaScript puro.
+Jogo de rali urbano ambientado em Sarandi, Paraná, com ruas molhadas e um Renault Clio RT sedan prata ano 2003.
 
-![O carro](docs/carro.jpg)
-![Câmera de direção](docs/direcao.jpg)
-![Noite](docs/noite.jpg)
+## Jogar no navegador
 
-## Jogar
+Abra `index.html` em um navegador moderno ou publique o repositório com GitHub Pages usando o workflow incluído em `.github/workflows/pages.yml`.
 
-- **Navegador:** abra `index.html`, ou ative o GitHub Pages (Settings › Pages › Deploy from a branch › `main` / root).
-- **Android:** instale o `RaliNoid.apk` (Android 7 ou mais novo, com WebView atualizado). O fluxo *APK* em Actions também gera um a cada envio.
+## Android
 
-O APK do repositório e o gerado pelo Actions têm assinaturas diferentes. Para trocar um pelo outro, desinstale antes.
+O projeto em `android/` empacota o jogo em um WebView. O workflow `.github/workflows/android.yml` copia `index.html` para os assets do aplicativo e gera um APK de depuração instalável como artefato do GitHub Actions.
 
-| Ação | Teclado | Celular |
-|---|---|---|
-| Virar | ← → ou A D | arraste o polegar à esquerda |
-| Acelerar / frear e ré | ↑ ↓ ou W S | pedais à direita |
-| Freio de mão | Espaço | Freio de mão |
-| Trocar câmera | C | Câmera |
-| Voltar à pista (+5 s) | R | Resgatar |
-| Pausa | P ou Esc | Pausa |
+## Controles
 
-Controle Bluetooth/USB também funciona.
+- Teclado: setas ou WASD para dirigir; `C` alterna a câmera; `R` reinicia.
+- Celular: use os botões de toque na tela.
 
-## O que tem
+## Observação sobre o mapa
 
-- 4 etapas cronometradas (2,2 a 4,4 km), passeio livre e fantasma do seu melhor tempo
-- Gráficos Leve, Médio, Alto e Ultra (resolução nativa, reflexo do entorno na lataria)
-- 5 câmeras: direção, capô, perseguição, de cima e TV
-- Chuva de dia, fim de tarde e noite, com poças que refletem a rua e fazem o carro aquaplanar
-
-## O que é real e o que é inventado
-
-O traçado e os nomes das ruas, a BR-376, a linha férrea e as praças vêm do OpenStreetMap. Casas, comércios, árvores, lombadas, relevo e fachadas são gerados por código e não reproduzem os prédios verdadeiros. As posições da Igreja Matriz, da Prefeitura e da Rodoviária são aproximadas. O carro é inspirado em sedãs compactos de 2003, sem logotipo; o projeto não tem vínculo com fabricantes.
-
-## Código
-
-`js/mapa.js` dados das ruas · `js/gl.js` motor gráfico e shaders · `js/world.js` cidade · `js/carro3d.js` carro em 3D · `js/car.js` física · `js/game.js` jogo · `tools/make_apk.py` gera o APK sem o Android SDK · `android/` projeto Gradle equivalente
-
-Dados do mapa © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL.
+O cenário é uma representação jogável e estilizada de vias e referências de Sarandi, não um mapa de navegação. Não use o jogo para dirigir no mundo real.

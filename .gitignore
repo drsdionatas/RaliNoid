@@ -1,5 +1,8 @@
-android/app/src/main/assets/
+.gradle/
+build/
+android/build/
 android/app/build/
-android/.gradle/
-*.pem
-node_modules/
+android/local.properties
+*.apk
+*.aab
+.DS_Store
