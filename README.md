@@ -1,6 +1,6 @@
 # RaliNoid
 
-Jogo de rali urbano ambientado em Sarandi, Paraná, com ruas molhadas e um Renault Clio RT sedan prata ano 2003.
+Jogo de rali urbano sobre o mapa real de Sarandi, Paraná (dados do OpenStreetMap), com ruas molhadas, os famosos buracos da cidade e um Renault Clio RT sedan prata ano 2003. A especial tem cerca de 6,2 km, 12 checkpoints e passa por avenidas como Ademar Bornia, Rio de Janeiro, João Marangoni e Riachuelo.
 
 ## Jogar no navegador
 
@@ -17,4 +17,4 @@ O projeto em `android/` empacota o jogo em um WebView, com o mesmo `index.html` 
 
 ## Observação sobre o mapa
 
-O cenário é uma representação jogável e estilizada de vias e referências de Sarandi, não um mapa de navegação. Não use o jogo para dirigir no mundo real.
+O traçado usa dados reais de ruas e prédios de Sarandi, mas continua sendo um jogo, não um mapa de navegação. Não use o jogo para dirigir no mundo real.
