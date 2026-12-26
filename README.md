@@ -2,6 +2,7 @@
 
 Rali 3D na chuva pelas ruas de Sarandi, Paraná, com um sedã 1.0 RT 2003 prata. Roda no navegador e no Android, sem internet e sem bibliotecas: WebGL2 e JavaScript puro.
 
+![A cidade](docs/cidade.jpg)
 ![O carro](docs/carro.jpg)
 ![Câmera de direção](docs/direcao.jpg)
 ![Fim de tarde](docs/tarde.jpg)
@@ -22,6 +23,7 @@ O APK do repositório e o gerado pelo Actions têm assinaturas diferentes. Para 
 | Trocar câmera | C | Câmera |
 | Voltar à pista (+5 s) | R | Resgatar |
 | Pausa | P ou Esc | Pausa |
+| Tela cheia / esconder números | F / H | — |
 
 Controle Bluetooth/USB também funciona.
 
@@ -30,7 +32,8 @@ Controle Bluetooth/USB também funciona.
 - Centro, Jardim Independência, Jardim das Flores, Jardim Novo Castelo e Jardim Universal, com as ruas de nomes de astros
 - Buracos com água nas ruas, que dão tranco e desviam o carro
 - 6 etapas cronometradas (2,2 a 4,4 km), passeio livre e fantasma do seu melhor tempo
-- Gráficos Leve, Médio, Alto e Ultra (resolução nativa, reflexo do entorno na lataria)
+- Cidade viva: carros, ônibus, vans, picapes e motos que param no semáforo, pedestres de guarda-chuva, cachorros, pássaros e torcida nas etapas
+- Gráficos de Leve a Ultra e um modo Máximo para PC (supersampling, luz volumétrica e oclusão ambiente)
 - 5 câmeras: direção, capô, perseguição, de cima e TV
 - Chuva de dia, fim de tarde e noite, com poças que refletem a rua e fazem o carro aquaplanar
 
@@ -40,6 +43,6 @@ O traçado e os nomes das ruas, a BR-376, a linha férrea e as praças vêm do O
 
 ## Código
 
-`js/mapa.js` dados das ruas · `js/gl.js` motor gráfico e shaders · `js/shaders.js` luz e materiais · `js/world.js` cidade · `js/casas.js` casas, lojas e árvores · `js/carro3d.js` carro em 3D · `js/car.js` física · `js/game.js` jogo · `tools/make_apk.py` gera o APK sem o Android SDK · `android/` projeto Gradle equivalente
+`js/mapa.js` dados das ruas · `js/gl.js` motor gráfico e shaders · `js/shaders.js` luz e materiais · `js/world.js` cidade · `js/casas.js` casas, lojas e árvores · `js/carro3d.js` carro em 3D · `js/car.js` física · `js/vida.js` trânsito, gente e luz volumétrica · `js/game.js` jogo · `tools/make_apk.py` gera o APK sem o Android SDK · `android/` projeto Gradle equivalente
 
 Dados do mapa © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright), licença ODbL.

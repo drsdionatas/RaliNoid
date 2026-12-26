@@ -166,6 +166,11 @@ void main(){if(dot(uClip.xyz,vP)+uClip.w<0.)discard;if(uGhost>0.&&(uGlass>.5&&uG
  else if(m==12||m==27){vec3 w=abs(nl);w/=w.x+w.y+w.z;float sc=m==27?0.:1.;if(m==12){vec3 q=l*21.;float g=texture(uNoise,q.zy).g*w.x+texture(uNoise,q.xz).g*w.y+texture(uNoise,q.xy).g*w.z;a*=.88+.22*g;if(uNear>.5)nl=bumpN(l,nl,g*.00085*clamp(.0025/aw,0.,1.),1.);cc=inside?.16:.25;}
   else{vec2 q=(w.x>.5?l.zy:w.y>.5?l.xz:l.xy)*420.;float g=sin(q.x)*sin(q.y);float fd=clamp(.0012/aw,0.,1.);float big=texture(uNoise,(w.x>.5?l.zy:w.y>.5?l.xz:l.xy)*2.2).r;a*=.82+.20*g*fd+.32*(big-.5);cc=0.;}
   if(inside){ao=mix(.34,1.,smoothstep(.50,.93,l.y))*mix(.55,1.,smoothstep(-.9,.25,l.z));}}
+ else if(m==30){a=vec3(.010,.013,.014);cc=1.;F0=.06;}
+ else if(m==31){a=vec3(.55);cc=1.;em=vC.rgb*uLights*2.6;}
+ else if(m==32){a=vec3(.35,.012,.010);cc=1.;em=vC.rgb*(uLights*.35+uBrake*2.6);}
+ else if(m==33){cc=.9;}
+ else if(m==34){em=vC.rgb*step(.35,fract(l.x*13.))*step(.3,fract(l.y*22.))*1.4;a=vec3(.01);}
  else if(m==29){vec4 t=texture(uDash,vT);a=t.rgb*t.rgb;cc=.35;float lit=smoothstep(.42,.75,max(t.g,t.b));em=a*lit*(.25+.85*uNight);if(inside)ao=.75;if(uIn>1.5)em*=.3;}
  else if(m==22){o=vec4(tone(vC.rgb*(.35+.8*uNight)*(uIn>1.5?.3:1.)).rgb,uIn>.5&&uIn<1.5?0.:1.);return;}
  else if(m==16){vec3 t=texture(uDash,vec2(mix(0.,640./1024.,vT.x),mix(0.,197./512.,vT.y))).rgb;t*=t;a=t*.35;em=t*(.40+.55*uNight);vec2 q=vT*2.-1.;q.x*=3.25;q.y=-q.y;q.y=-q.y;

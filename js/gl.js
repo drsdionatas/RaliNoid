@@ -40,7 +40,7 @@ class Mesh{
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,28,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,28,16);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,2,gl.FLOAT,false,28,20);
   const count=lines?n:this.i.length;if(!lines){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,n>65535?new Uint32Array(this.i):new Uint16Array(this.i),gl.STATIC_DRAW)}gl.bindVertexArray(null);
   const type=n>65535?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,sz=n>65535?4:2;
-  return{count,draw(a=0,c=count){if(!c)return;gl.bindVertexArray(vao);lines?gl.drawArrays(gl.LINES,0,c):gl.drawElements(gl.TRIANGLES,c,type,a*sz)},free(){gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}}}
+  return{count,vao,type,draw(a=0,c=count){if(!c)return;gl.bindVertexArray(vao);lines?gl.drawArrays(gl.LINES,0,c):gl.drawElements(gl.TRIANGLES,c,type,a*sz)},free(){gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}}}
 }
 function program(vs,fs,defs=''){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,'#version 300 es\nprecision highp float;precision highp sampler2D;\n'+defs+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())throw Error(gl.getShaderInfoLog(h)+defs);gl.attachShader(p,h)}
  ['aP','aN','aC','aT'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)&&!gl.isContextLost())throw Error(gl.getProgramInfoLog(p));
@@ -63,12 +63,14 @@ void main(){float id=float(gl_VertexID/2),e=float(gl_VertexID&1);vec3 B=vec3(22.
 const FS_RAIN=`in float vA;out vec4 o;uniform vec3 uCol;void main(){o=vec4(uCol,vA);}`;
 const VS_PART=`in vec4 aQ;in vec4 aK;uniform mat4 uVP;uniform float uPx;out vec4 vK;void main(){vK=aK;gl_Position=uVP*vec4(aQ.xyz,1);gl_PointSize=clamp(aQ.w*uPx/gl_Position.w,1.,420.);}`;
 const FS_PART=`in vec4 vK;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float a=max(1.-dot(q,q),0.);o=vec4(vK.rgb,vK.a*a*a);}`;
-const FS_POST=`in vec2 uv;out vec4 o;uniform sampler2D uT,uNoise;uniform float uTime,uSpeed,uDrops,uAsp,uNight,uWA,uWT;uniform vec2 uCtr;
+const FS_POST=`in vec2 uv;out vec4 o;uniform sampler2D uT,uNoise;uniform float uTime,uSpeed,uDrops,uAsp,uNight,uWA,uWT,uFx,uShp;uniform sampler2D uXt;uniform vec2 uCtr;
 vec3 drops(vec2 p,float t,float sc){vec2 q=p*sc;vec2 id=floor(q);vec4 h=textureLod(uNoise,(id+.5)/256.,0.);vec2 f=fract(q)-.5-(vec2(h.a,textureLod(uNoise,(id.yx+37.5)/256.,0.).a)-.5)*.6;f.y*=.8;float r=mix(.07,.27,h.g*h.g);float life=smoothstep(h.a*.8,h.a*.8+.08,t);float d=length(f);float k=smoothstep(r,r*.55,d)*life;return vec3(f/r*k,k);}
 void main(){vec2 p=uv;float mk=0.;vec4 s0=texture(uT,uv);vec2 off=vec2(0);
  if(uDrops>0.&&s0.a>.5){vec2 a=vec2((uv.x-.5)*uAsp,uv.y);
   float w=1.;for(int i=0;i<2;i++){vec2 pv=vec2(i==0?-.42*uAsp*.8:.10*uAsp,.12);vec2 q=a-pv;float an=atan(q.y,q.x);float rl=length(q);if(rl<.80&&rl>.1&&an>.12&&an<2.75){float ph=an/3.0;float dt=uWA>ph?(uWT>0.?uWA-ph:2.-uWA-ph+0.):(uWT>0.?uWA+ph:ph-uWA);w=min(w,clamp(dt*.55,0.,1.));}}
   vec3 d=drops(a,w,13.)+drops(a+7.7,w*.9,24.)*.7;off=d.xy*-.035;mk=min(d.z,1.);p=clamp(uv+off,0.,1.);}
  vec3 c=vec3(0);vec2 dv=(p-uCtr);dv*=uSpeed*.024*s0.a*(1.-mk)*smoothstep(.16,.42,length(dv*vec2(min(uAsp,1.8),1.)*.8));float tw=0.;for(int i=0;i<5;i++){vec4 s=textureLod(uT,p-dv*float(i)*.25,mk*1.5);float w=i==0?1.:s.a;c+=s.rgb*w;tw+=w;}c/=tw;
+ if(uShp>0.&&mk<.05){vec2 tx=1./vec2(textureSize(uT,0));vec3 bl=(texture(uT,p+vec2(tx.x,0.)).rgb+texture(uT,p-vec2(tx.x,0.)).rgb+texture(uT,p+vec2(0.,tx.y)).rgb+texture(uT,p-vec2(0.,tx.y)).rgb)*.25;c+=clamp(textureLod(uT,p,0.).rgb-bl,-.12,.12)*uShp*(1.-clamp(length(dv)*60.,0.,1.));}
+ if(uFx>.5){vec2 tx=1./vec2(textureSize(uXt,0));vec4 f=(textureLod(uXt,p+tx*vec2(.75,.75),0.)+textureLod(uXt,p+tx*vec2(-.75,.75),0.)+textureLod(uXt,p+tx*vec2(.75,-.75),0.)+textureLod(uXt,p+tx*vec2(-.75,-.75),0.))*.25;c*=mix(1.,f.a,.85);vec3 g=pow(max(f.rgb,0.),vec3(1./1.6));c=1.-(1.-clamp(c,0.,1.))*(1.-g*.85);}
  vec3 b=textureLod(uT,uv,3.5).rgb*.4+textureLod(uT,uv,5.).rgb*.35+textureLod(uT,uv,6.5).rgb*.25;b=max(b-mix(.72,.42,uNight),0.);c+=b*mix(.55,1.25,uNight);
  c+=mk*.05;float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,1.12);c=mix(c,c*c*(3.-2.*c),.35);vec2 q=uv-.5;c*=1.-dot(q,q)*.62;c+=(textureLod(uNoise,gl_FragCoord.xy/256.+fract(uTime*7.3),0.).a-.5)*.022;o=vec4(c,1);}`;
