@@ -1,25 +1,25 @@
-// Física do sedã 1.0: tração dianteira, câmbio de 5 marchas e pouca aderência no molhado. A malha fica em carro3d.js.
+// Física do sedã de rali: 1.6 turbo, tração nas quatro rodas, câmbio sequencial de 6 marchas e pista molhada. A malha fica em carro3d.js.
 'use strict';
 const CAR={WB:[1.27,-1.20],TR:.695,R:.292,paints:[[.50,.515,.53],[.03,.03,.035],[.55,.55,.53],[.32,.02,.02],[.05,.09,.22],[.72,.72,.70],[.16,.17,.18]]};
 // ---- física
 class Phys{constructor(){this.x=this.z=this.yaw=0;this.reset(0,0,0)}
- reset(x,z,yaw){Object.assign(this,{x,z,yaw,vx:0,vz:0,r:0,steer:0,thr:0,brk:0,hb:0,gear:1,rpm:900,y:hgt(x,z),vy:0,air:0,roll:0,pitch:0,rv:0,pv:0,spin:0,u:0,v:0,skid:0,hit:0,wet:0,splash:0,shift:0,up:[0,1,0],off:0,bump:0,rollG:0})}
+ reset(x,z,yaw){Object.assign(this,{x,z,yaw,vx:0,vz:0,r:0,steer:0,thr:0,brk:0,hb:0,gear:1,rpm:900,y:hgt(x,z),vy:0,air:0,roll:0,pitch:0,rv:0,pv:0,spin:0,u:0,v:0,skid:0,hit:0,wet:0,splash:0,shift:0,up:[0,1,0],off:0,bump:0,rollG:0,boost:0,pop:0,bov:0,tk:null,acc:0,ty:undefined})}
  step(dt,inp,cols){const s=Math.sin(this.yaw),c=Math.cos(this.yaw),lx=c,lz=-s;let u=this.vx*s+this.vz*c,v=this.vx*lx+this.vz*lz;const au=Math.abs(u),sp=hyp(u,v);
   const mx=.60/(1+au*.052),want=inp.steer*mx+(inp.assist&&au>5?clamp(Math.atan2(v,au)*.45,-.25,.25):0);this.steer+=clamp(want-this.steer,-3.2*dt*(1-au*.006),3.2*dt*(1-au*.006));const d=this.steer;
   this.thr+=clamp(inp.gas-this.thr,-7*dt,5*dt);this.brk+=clamp(inp.brake-this.brk,-10*dt,7*dt);this.hb=inp.hand;
   const sd=W.sdf(this.x,this.z);this.off=sd;const pd=puddle(this.x,this.z)*(sd<0?1:.4);this.wet+=(pd-this.wet)*Math.min(1,dt*14);
-  let mu=sd<.05?inp.mu:sd<2.6?inp.mu*.86:inp.mu*.60;mu*=1-.42*this.wet*sstep(9,26,sp);if(this.air>.04)mu=0;
-  const m=1040,Iz=1520,a=1.02,b=1.45,g=9.81;const acc=this.acc||0;let Nf=m*g*(b-.52*acc/g*1)/(a+b),Nr=m*g-Nf;
-  // motor 1.0 16V, câmbio de 5 marchas
-  const G=[0,3.36,1.86,1.32,1.03,.82],fd=4.2;let rpm=Math.max(au/.29*G[this.gear]*fd*9.55,900+this.thr*1500);if(this.shift>0)this.shift-=dt;else if(rpm>5900&&this.gear<5&&this.thr>.1){this.gear++;this.shift=.20}else if(this.gear>1&&au/.29*G[this.gear-1]*fd*9.55<(this.thr>.8?4700:3300)){this.gear--;this.shift=.12}
-  this.rpm+=(Math.min(rpm,6600)-this.rpm)*Math.min(1,dt*12);const tq=95*(1-Math.pow((this.rpm-4300)/5200,2))*2.05;let Fd=this.shift>0?0:this.thr*tq*G[this.gear]*fd/.29*.9;
+  let mu=sd<.05?inp.mu:sd<2.6?inp.mu*.86:inp.mu*.70;mu*=1-.34*this.wet*sstep(9,26,sp);if(this.air>.04)mu=0;
+  const m=1120,Iz=1500,a=1.02,b=1.45,g=9.81;const acc=this.acc||0;let Nf=m*g*(b-.52*acc/g*1)/(a+b),Nr=m*g-Nf;
+  // 1.6 turbo com anti-lag: a pressão sobe com a rotação e segura no alívio
+  const G=[0,3.10,2.12,1.58,1.24,1.00,.83],fd=4.35;let rpm=Math.max(au/.29*G[this.gear]*fd*9.55,900+this.thr*1500);if(this.shift>0)this.shift-=dt;else if(rpm>6900&&this.gear<6&&this.thr>.1){this.gear++;this.shift=.085;if(this.boost>.7&&Math.random()<.6)this.pop=1}else if(this.gear>1&&au/.29*G[this.gear-1]*fd*9.55<(this.thr>.8?5600:4300)){this.gear--;this.shift=.07;if(this.thr<.2&&this.rpm>3600&&Math.random()<.7)this.pop=1}
+  this.rpm+=(Math.min(rpm,7250)-this.rpm)*Math.min(1,dt*15);const bt=this.thr>.35?clamp((this.rpm-2100)/1500,0,1)*this.thr:this.rpm>3300?.32:0;if(this.boost>.6&&inp.gas<.1&&!this.bv){this.bov=this.boost;this.bv=1}if(inp.gas>.5)this.bv=0;this.boost+=clamp(bt-this.boost,-4.5*dt,(1.5+this.boost*3)*dt);if(this.thr<.12&&this.boost>.25&&this.rpm>4200&&Math.random()<dt*5)this.pop=1;const tq=(135+225*this.boost)*(1-Math.pow(Math.max(0,this.rpm-4600)/5200,2));let Fd=this.shift>0?0:this.thr*tq*G[this.gear]*fd/.29*.9;
   this.rev=0;let Fbf=0,Fbr=0;if(this.brk>.02){if(u>.6){Fbf=-this.brk*7600;Fbr=-this.brk*3300}else if(this.thr<.05){this.rev=1;Fd=-this.brk*2600*(1-sstep(5,9,-u))}}
   if(u<-.5&&this.thr>.05){Fbf=this.thr*7000}
-  const lim=(F,N)=>clamp(F,-N,N);let Fxf=Fd+Fbf,Fxr=Fbr;const mf=mu*Nf,mr=mu*Nr*.97;const ws=Math.abs(Fxf)>mf*1.02;this.wspin=ws?Math.sign(Fxf):0;Fxf=lim(Fxf,mf*.96);if(this.hb&&au>.5)Fxr=-Math.sign(u)*mr*.62;Fxr=lim(Fxr,mr*.92);
+  const lim=(F,N)=>clamp(F,-N,N);let Fxf=Fd*.46+Fbf,Fxr=Fbr+Fd*.54;const mf=mu*Nf,mr=mu*Nr*.97;const ws=Math.abs(Fxf)>mf*1.02||Math.abs(Fxr)>mr*1.02;this.wspin=ws?Math.sign(Fxf):0;Fxf=lim(Fxf,mf*.96);if(this.hb&&au>.5)Fxr=-Math.sign(u)*mr*.62;Fxr=lim(Fxr,mr*.92);
   let Fyf,Fyr,sf=0,sr=0;const lo=sstep(1.5,5,au),dir=u<0?-1:1;
   sf=d*dir-Math.atan2(v+a*this.r,Math.max(au,1.2));sr=-Math.atan2(v-b*this.r,Math.max(au,1.2));const cv=(x,B)=>Math.sin(1.42*Math.atan(B*x));
   Fyf=Math.sqrt(Math.max(.04,1-Math.pow(Fxf/(mf+1),2)))*mf*cv(sf,9.5);Fyr=(this.hb?.42:Math.sqrt(Math.max(.05,1-Math.pow(Fxr/(mr+1),2))))*mr*cv(sr,11.5);
-  const cd=Math.cos(d),sn=Math.sin(d);let ax=(Fxf*cd-Fyf*sn+Fxr)/m,ay=(Fyf*cd+Fxf*sn+Fyr)/m;const roll=(sd>2.6?.55:.13)+(sd>2.6?.035:.0)*au+this.wet*.06*au;ax-=(.0011*u*au*(1)+Math.sign(u)*Math.min(roll,au*2));ay-=v*.05;
+  const cd=Math.cos(d),sn=Math.sin(d);let ax=(Fxf*cd-Fyf*sn+Fxr)/m,ay=(Fyf*cd+Fxf*sn+Fyr)/m;const roll=(sd>2.6?.55:.13)+(sd>2.6?.035:.0)*au+this.wet*.06*au;ax-=(.00108*u*au*(1)+Math.sign(u)*Math.min(roll,au*2));ay-=v*.05;
   // inclinação do terreno
   const n=hN(this.x,this.z);ax+=g*(n[0]*s+n[2]*c)*.8;ay+=g*(n[0]*lx+n[2]*lz)*.8;
   this.acc=(this.acc||0)*.9+ax*.1;let rr=(a*(Fyf*cd+Fxf*sn)-b*Fyr)/Iz;
