@@ -4,6 +4,7 @@
         android:allowBackup="true"
         android:icon="@android:drawable/ic_menu_compass"
         android:label="RaliNoid"
+        android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
         <activity
             android:name=".MainActivity"
